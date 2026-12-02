@@ -1,0 +1,129 @@
+:root {
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --text: #1c1f24;
+  --muted: #69707d;
+  --border: #e2e5ea;
+  --accent: #2563eb;
+  --pay: #b42318;
+  --receive: #067647;
+  --radius: 12px;
+  color-scheme: light dark;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111317;
+    --card: #1b1e24;
+    --text: #e8eaee;
+    --muted: #9aa1ad;
+    --border: #2d323b;
+    --accent: #6b9cff;
+    --pay: #ff8a80;
+    --receive: #6fdc9b;
+  }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 1.4rem; margin: 0 0 16px; }
+h2 { font-size: 1.1rem; margin: 0; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+
+/* Two balanced columns on wide screens so short cards don't leave gaps next to tall ones. */
+.dashboard > .card { break-inside: avoid; margin-bottom: 20px; }
+@media (min-width: 800px) { .dashboard { column-count: 2; column-gap: 20px; } }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+main > .card { margin-top: 20px; }
+.card > * { margin: 0; }
+
+.grid > div { display: flex; flex-direction: column; gap: 10px; }
+.grid { display: grid; gap: 16px 12px; align-items: end; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; }
+.field span { color: var(--muted); }
+.field.inline { max-width: 420px; }
+input, select, button { font: inherit; }
+input, select {
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  width: 100%;
+}
+input:disabled { opacity: 0.6; }
+
+.check { display: flex; align-items: center; gap: 8px; font-weight: 500; white-space: nowrap; }
+.check input { width: 20px; height: 20px; flex-shrink: 0; }
+
+button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button.secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
+button.link { background: none; color: var(--accent); padding: 4px 6px; }
+.danger { color: var(--pay) !important; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
+
+.month-bar { display: grid; gap: 12px; grid-template-columns: minmax(0, 260px) auto; justify-content: start; align-items: end; }
+header { margin-bottom: 20px; }
+
+.breakdown { margin: 0; }
+.breakdown div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--border); }
+.breakdown dt { color: var(--muted); }
+.breakdown dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 500; }
+
+.hint { color: var(--muted); font-size: 0.85rem; line-height: 1.5; margin: 0; }
+.error { color: var(--pay); margin: 0; }
+.errors { border-color: var(--pay); }
+.errors h2 { color: var(--pay); }
+
+.expenses { list-style: none; padding: 0; margin: 0; }
+.expenses li { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.expenses li > div { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.expenses small { color: var(--muted); }
+.expenses .total { justify-content: space-between; border-bottom: none; }
+.amount { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 560px; }
+th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: right; font-variant-numeric: tabular-nums; }
+td { white-space: nowrap; }
+/* Label column stays visible while the numbers scroll sideways on phones. */
+th:first-child, td:first-child { text-align: left; white-space: normal; min-width: 150px; position: sticky; left: 0; background: var(--card); }
+th { color: var(--muted); font-weight: 500; }
+tr.final td { font-weight: 700; font-size: 1rem; border-top: 2px solid var(--text); }
+.pay { color: var(--pay); font-weight: 600; }
+.receive { color: var(--receive); font-weight: 600; }
+.muted { color: var(--muted); }
+
+h3 { font-size: 1rem; }
+.card > h3 { margin-top: 8px; }
+.tenant { border: 1px solid var(--border); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.tenant > * { margin: 0; }
+.tenant legend { font-weight: 600; padding: 0 4px; }
+.calc { font-variant-numeric: tabular-nums; }
+.checks { border: none; padding: 0; margin: 0; min-width: 0; display: flex; gap: 12px 20px; flex-wrap: wrap; }
+.checks legend { color: var(--muted); font-size: 0.9rem; padding: 0; margin-bottom: 8px; }
+.messages { display: grid; gap: 12px; }
+.messages { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.message { border: 1px solid var(--border); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+.message pre { line-height: 1.5; margin: 0; white-space: pre-wrap; font-family: inherit; font-size: 0.85rem; flex: 1; }
