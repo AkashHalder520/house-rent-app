@@ -19,6 +19,7 @@ src/
   App.tsx                     current month state, wires sections together
   types.ts                    data types (MonthRecord, Expense, Settlement)
   styles.css                  mobile-first styles, light and dark
+public/                       PWA manifest, icons, service worker (copied as-is into dist)
   lib/
     calculations.ts           every money calculation, pure functions, no React
     calculations.test.ts      spec examples and settlement totals
@@ -30,6 +31,15 @@ src/
     sections/                 one component per dashboard section (MonthBar, Rent, Tenants,
                               Electricity, Expenses, Cleaning, Settlement)
 ```
+
+## Install as an app (PWA)
+
+The app can be installed on a phone or desktop and opens offline.
+
+- `public/manifest.webmanifest` gives the name, colours and icons (`public/icon-192.png`, `icon-512.png`, `apple-touch-icon.png`).
+- `public/sw.js` is a small service worker. It loads from the network first, so a new deploy shows up straight away, and falls back to the cached copy when offline. It is registered only in production builds (`src/main.tsx`).
+- Installing needs HTTPS (any host such as Vercel gives you that) or `localhost`. It does not work over a plain `http://` LAN address.
+- Android Chrome: menu → **Install app**. iPhone Safari: Share → **Add to Home Screen**. Desktop Chrome/Edge: install icon in the address bar.
 
 ## Calculation rules
 
