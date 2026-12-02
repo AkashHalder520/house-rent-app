@@ -80,7 +80,6 @@ export function ExpensesSection({ month, update }: Props) {
           </li>
         </ul>
       )}
-
       <div className="grid">
         <label className="field">
           <span>Expense name</span>
