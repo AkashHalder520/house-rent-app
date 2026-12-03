@@ -22,8 +22,8 @@ export function tenantUnits(t: Tenant): number {
   return t.useReadings ? t.currentReading - t.previousReading : t.units;
 }
 
-/** Only ticked expenses count towards any bill or settlement. */
-export const includedExpenses = (m: MonthRecord): Expense[] => m.expenses.filter((e) => e.included);
+/** Expenses count only while "Any additional expenses?" is ticked for the month. */
+export const includedExpenses = (m: MonthRecord): Expense[] => (m.expensesEnabled ? m.expenses : []);
 
 /** An expense is split equally among everyone ticked on it: tenants and household members. */
 const sharerCount = (e: Expense): number => e.tenants.length + e.sharedBy.length;

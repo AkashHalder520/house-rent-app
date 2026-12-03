@@ -19,9 +19,10 @@ const base: MonthRecord = {
   initialReading: 1000,
   finalReading: 1300,
   companyBillAmount: 1800,
+  expensesEnabled: true,
   expenses: [
-    { id: '1', name: 'New meter', amount: 900, date: '2026-12-01', paidBy: 'akash', tenants: ['A', 'B', 'C'], sharedBy: [], included: true },
-    { id: '2', name: 'Plumber', amount: 600, date: '2026-12-05', paidBy: 'sambhu', tenants: [], sharedBy: ['akash', 'sambhu', 'suniti'], included: true },
+    { id: '1', name: 'New meter', amount: 900, date: '2026-12-01', paidBy: 'akash', tenants: ['A', 'B', 'C'], sharedBy: [] },
+    { id: '2', name: 'Plumber', amount: 600, date: '2026-12-05', paidBy: 'sambhu', tenants: [], sharedBy: ['akash', 'sambhu', 'suniti'] },
   ],
 };
 const withBill = { ...base, billArrived: true };
@@ -122,8 +123,8 @@ describe('household settlement', () => {
     expect(s.household.profitShare).toEqual({ akash: 0, sambhu: 0, suniti: 0 });
   });
 
-  it('unticked expenses are left out of every bill, share, credit and message', () => {
-    const unticked = { ...withBill, expenses: withBill.expenses.map((e) => ({ ...e, included: false, amount: -1 })) };
+  it('with expenses unticked, they are left out of every bill, share, credit and message', () => {
+    const unticked = { ...withBill, expensesEnabled: false, expenses: withBill.expenses.map((e) => ({ ...e, amount: -1 })) };
     const none = calculateSettlement({ ...withBill, expenses: [] });
     const s = calculateSettlement(unticked);
     expect(s.household.final).toEqual(none.household.final);
