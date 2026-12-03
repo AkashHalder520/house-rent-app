@@ -10,7 +10,7 @@ interface Props {
 }
 
 const today = () => new Date().toISOString().slice(0, 10);
-const emptyDraft = (): Omit<Expense, 'id'> => ({ name: '', amount: 0, date: today(), paidBy: 'akash', tenants: [], sharedBy: [...PEOPLE] });
+const emptyDraft = (): Omit<Expense, 'id'> => ({ name: '', amount: 0, date: today(), paidBy: 'akash', tenants: [], sharedBy: [...PEOPLE], included: true });
 
 const sharedByText = (e: Expense) => [...e.sharedBy.map((p) => PERSON_NAMES[p]), ...e.tenants.map(tenantLabel)].join(', ');
 
@@ -38,7 +38,7 @@ export function ExpensesSection({ month, update }: Props) {
   };
 
   const edit = (e: Expense) => {
-    setDraft({ name: e.name, amount: e.amount, date: e.date, paidBy: e.paidBy, tenants: e.tenants, sharedBy: e.sharedBy });
+    setDraft({ name: e.name, amount: e.amount, date: e.date, paidBy: e.paidBy, tenants: e.tenants, sharedBy: e.sharedBy, included: e.included });
     setEditingId(e.id);
     setError('');
   };
@@ -52,17 +52,28 @@ export function ExpensesSection({ month, update }: Props) {
     }
   };
 
-  const total = month.expenses.reduce((sum, e) => sum + e.amount, 0);
+  const setIncluded = (e: Expense, included: boolean) =>
+    update({ expenses: month.expenses.map((x) => (x.id === e.id ? { ...x, included } : x)) });
+
+  const total = month.expenses.filter((e) => e.included).reduce((sum, e) => sum + e.amount, 0);
 
   return (
     <Card title="Additional expenses">
       <p className="hint">
         Tick everyone who shares an expense; it is split equally among them. Whoever paid gets the full amount credited back.
+        Untick an expense in the list to leave it out of the calculation without deleting it.
       </p>
       {month.expenses.length > 0 && (
         <ul className="expenses">
           {month.expenses.map((e) => (
-            <li key={e.id}>
+            <li key={e.id} className={e.included ? undefined : 'excluded'}>
+              <input
+                type="checkbox"
+                className="include"
+                checked={e.included}
+                onChange={(ev) => setIncluded(e, ev.target.checked)}
+                aria-label={`Include ${e.name} in the calculation`}
+              />
               <div>
                 <strong>{e.name}</strong>
                 <small>
@@ -75,7 +86,7 @@ export function ExpensesSection({ month, update }: Props) {
             </li>
           ))}
           <li className="total">
-            <strong>Total</strong>
+            <strong>Total (ticked)</strong>
             <span className="amount">{formatINR(total)}</span>
           </li>
         </ul>

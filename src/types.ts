@@ -35,6 +35,8 @@ export interface Expense {
   // Everyone ticked here (tenants and household members) pays an equal part.
   tenants: TenantKey[];
   sharedBy: Person[];
+  // Unticked: kept in the list but left out of every calculation.
+  included: boolean;
 }
 
 /** Everything entered for one month. Settings live per month so history stays exact. */

@@ -28,7 +28,7 @@ public/                       PWA manifest, icons, service worker (copied as-is 
     messages.ts               copy-ready tenant and household messages
   components/
     ui/                       reusable pieces: Card, Breakdown, NumberField, CopyMessage
-    sections/                 one component per dashboard section (MonthBar, Rent, Tenants,
+    sections/                 one component per dashboard section (MonthBar, Tenants,
                               Electricity, Expenses, Cleaning, Settlement)
 ```
 
@@ -52,7 +52,7 @@ All in `src/lib/calculations.ts`. `calculateSettlement(month)` returns the tenan
 1. **Tenant bill** = own rent + units × rate (₹10 by default, editable) + their share of ticked expenses.
    - Units come from either previous/current meter readings or a number typed directly (chosen per tenant).
    - Each tenant gets a copy-ready message with the full calculation.
-2. **House rent** = Rent A + Rent B + Rent C, calculated automatically. Each household member receives it ÷ 3.
+2. **House rent** = Rent A + Rent B + Rent C, calculated automatically. Each household member receives it ÷ 3 (shown in the final settlement).
 3. **Electricity bill:** the shared portion is calculated only once the bill arrives.
    - main meter units = final − initial reading
    - shared units = main − (A + B + C), split equally between Sambhu and Suniti. Akash does not share.
@@ -62,6 +62,7 @@ All in `src/lib/calculations.ts`. `calculateSettlement(month)` returns the tenan
    - Example: 300 units, ₹1,800 bill (₹6/unit actual), ₹10 rate, 150 tenant units. Tenants pay ₹1,500, Sambhu and Suniti pay 150 × ₹6 = ₹900 (₹450 each), collection ₹2,400, profit ₹600, so ₹200 each.
 4. **Cleaning:** room ₹500 and bathroom ₹300, each toggleable and editable. Suniti receives the total from Sambhu. Akash is not affected. It nets to ₹0.
 5. **Additional expenses:** each expense has checkboxes for Akash, Sambhu, Suniti and Rent A, B, C. It is split equally among everyone ticked (for example all 3, or any 2). The household member who paid is credited the full amount.
+   Each expense in the list also has an include checkbox. Unticked expenses stay saved but are left out of every bill, share, credit and message.
 6. **Household final amount** = the sum of the lines above.
    - Positive (+) = receives. Negative (−) = pays.
    - Check: tenant totals − household finals = company bill.

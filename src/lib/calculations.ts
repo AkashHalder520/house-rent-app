@@ -22,6 +22,9 @@ export function tenantUnits(t: Tenant): number {
   return t.useReadings ? t.currentReading - t.previousReading : t.units;
 }
 
+/** Only ticked expenses count towards any bill or settlement. */
+export const includedExpenses = (m: MonthRecord): Expense[] => m.expenses.filter((e) => e.included);
+
 /** An expense is split equally among everyone ticked on it: tenants and household members. */
 const sharerCount = (e: Expense): number => e.tenants.length + e.sharedBy.length;
 
@@ -38,7 +41,7 @@ export function calculateTenantBill(m: MonthRecord, key: TenantKey): TenantBill 
   const t = m.tenants[key];
   const units = tenantUnits(t);
   const electricity = units * m.internalRate;
-  const expenses = m.expenses
+  const expenses = includedExpenses(m)
     .filter((e) => e.tenants.includes(key))
     .map((e) => ({ name: e.name, amount: tenantExpenseShare(e, key) }));
   const expenseTotal = expenses.reduce((sum, e) => sum + e.amount, 0);
@@ -112,7 +115,7 @@ export function validateMonth(m: MonthRecord): string[] {
     if (!Number.isFinite(value)) errors.push(`${label} must be a number.`);
     else if (value < 0) errors.push(`${label} cannot be negative.`);
   }
-  for (const e of m.expenses) {
+  for (const e of includedExpenses(m)) {
     if (!Number.isFinite(e.amount) || e.amount < 0) errors.push(`Expense "${e.name}" amount cannot be negative.`);
     if (sharerCount(e) === 0) errors.push(`Expense "${e.name}" must be shared by at least one person.`);
   }
@@ -141,7 +144,7 @@ export function calculateSettlement(m: MonthRecord): Settlement {
   const bill = m.billArrived ? calculateBill(m) : null;
 
   const totalRent = tenantBills.reduce((sum, t) => sum + t.rent, 0); // house rent = A + B + C, received by the household
-  const paidBy = perPerson((p) => m.expenses.filter((e) => e.paidBy === p).reduce((sum, e) => sum + e.amount, 0));
+  const paidBy = perPerson((p) => includedExpenses(m).filter((e) => e.paidBy === p).reduce((sum, e) => sum + e.amount, 0));
 
   const half = bill ? bill.remainingUnits / 2 : 0;
   const sharedUnits: PerPerson = { akash: 0, sambhu: half, suniti: half };
@@ -153,7 +156,7 @@ export function calculateSettlement(m: MonthRecord): Settlement {
     sharedElectricity: perPerson((p) => -sharedUnits[p] * (bill ? bill.actualUnitCost : 0)),
     profitShare: perPerson(() => (bill ? bill.profitPerPerson : 0)),
     cleaning,
-    expenseShare: perPerson((p) => -m.expenses.reduce((sum, e) => sum + householdExpenseShare(e, p), 0)),
+    expenseShare: perPerson((p) => -includedExpenses(m).reduce((sum, e) => sum + householdExpenseShare(e, p), 0)),
     expensePaidCredit: perPerson((p) => paidBy[p]),
   };
   const final = perPerson(

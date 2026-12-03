@@ -3,7 +3,6 @@ import type { MonthRecord } from './types';
 import { calculateSettlement, validateMonth } from './lib/calculations';
 import { createMonth, loadData, saveData } from './lib/storage';
 import { MonthBar } from './components/sections/MonthBar';
-import { RentSection } from './components/sections/RentSection';
 import { ElectricitySection } from './components/sections/ElectricitySection';
 import { CleaningSection } from './components/sections/CleaningSection';
 import { ExpensesSection } from './components/sections/ExpensesSection';
@@ -50,7 +49,6 @@ export default function App() {
       </header>
 
       <div className="dashboard">
-        <RentSection month={month} totalRent={settlement.totalRent} />
         <TenantsSection month={month} update={update} />
         <ElectricitySection month={month} update={update} settlement={settlement} />
         <ExpensesSection month={month} update={update} />

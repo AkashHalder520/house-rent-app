@@ -49,7 +49,10 @@ export function loadData(): AppData {
       const data = JSON.parse(raw) as AppData;
       if (Array.isArray(data.months) && data.months.length > 0) {
         // Expenses saved before household ticks existed: no tenants meant all three shared it.
-        for (const m of data.months) for (const e of m.expenses) e.sharedBy ??= e.tenants.length ? [] : [...PEOPLE];
+        for (const m of data.months) for (const e of m.expenses) {
+          e.sharedBy ??= e.tenants.length ? [] : [...PEOPLE];
+          e.included ??= true;
+        }
         return data;
       }
     }

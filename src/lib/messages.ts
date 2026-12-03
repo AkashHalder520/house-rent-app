@@ -1,5 +1,5 @@
 import { PERSON_NAMES, TENANTS, tenantLabel, type MonthRecord, type Person, type Settlement, type TenantBill } from '../types';
-import { householdExpenseShare } from './calculations';
+import { householdExpenseShare, includedExpenses } from './calculations';
 import { formatINR, formatMonth, formatSigned, formatUnits } from './format';
 
 /** Plain-text bill for one tenant, ready to paste into WhatsApp/SMS. */
@@ -46,7 +46,7 @@ export function householdMessage(m: MonthRecord, s: Settlement, p: Person): stri
   if (cleaning > 0) {
     lines.push(`Cleaning: Suniti receives ${formatINR(cleaning)} from Sambhu = ${formatSigned(h.cleaning[p])}`);
   }
-  for (const e of m.expenses.filter((x) => x.sharedBy.includes(p))) {
+  for (const e of includedExpenses(m).filter((x) => x.sharedBy.includes(p))) {
     const people = e.tenants.length + e.sharedBy.length;
     lines.push(`${e.name}: ${formatINR(e.amount)} ÷ ${people} = ${formatSigned(-householdExpenseShare(e, p))}`);
   }
