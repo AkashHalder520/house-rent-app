@@ -38,6 +38,7 @@ export function createMonth(id: string, previous?: MonthRecord, copyReadings = t
     roomCleaningAmount: previous?.roomCleaningAmount ?? 500,
     bathroomCleaningEnabled: previous?.bathroomCleaningEnabled ?? true,
     bathroomCleaningAmount: previous?.bathroomCleaningAmount ?? 300,
+    expensesEnabled: false,
     expenses: [],
   };
 }
@@ -48,10 +49,11 @@ export function loadData(): AppData {
     if (raw) {
       const data = JSON.parse(raw) as AppData;
       if (Array.isArray(data.months) && data.months.length > 0) {
-        // Expenses saved before household ticks existed: no tenants meant all three shared it.
-        for (const m of data.months) for (const e of m.expenses) {
-          e.sharedBy ??= e.tenants.length ? [] : [...PEOPLE];
-          e.included ??= true;
+        for (const m of data.months) {
+          // Older months: keep the section on where expenses were already entered.
+          m.expensesEnabled ??= m.expenses.length > 0;
+          // Expenses saved before household ticks existed: no tenants meant all three shared it.
+          for (const e of m.expenses) e.sharedBy ??= e.tenants.length ? [] : [...PEOPLE];
         }
         return data;
       }

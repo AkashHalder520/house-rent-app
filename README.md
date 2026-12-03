@@ -62,7 +62,7 @@ All in `src/lib/calculations.ts`. `calculateSettlement(month)` returns the tenan
    - Example: 300 units, ₹1,800 bill (₹6/unit actual), ₹10 rate, 150 tenant units. Tenants pay ₹1,500, Sambhu and Suniti pay 150 × ₹6 = ₹900 (₹450 each), collection ₹2,400, profit ₹600, so ₹200 each.
 4. **Cleaning:** room ₹500 and bathroom ₹300, each toggleable and editable. Suniti receives the total from Sambhu. Akash is not affected. It nets to ₹0.
 5. **Additional expenses:** each expense has checkboxes for Akash, Sambhu, Suniti and Rent A, B, C. It is split equally among everyone ticked (for example all 3, or any 2). The household member who paid is credited the full amount.
-   Each expense in the list also has an include checkbox. Unticked expenses stay saved but are left out of every bill, share, credit and message.
+   The section starts with **Any additional expenses this month?** Only when it is ticked does the expense form show and do the expenses count. Unticked, saved expenses are kept but left out of every bill, share, credit and message. New months start unticked.
 6. **Household final amount** = the sum of the lines above.
    - Positive (+) = receives. Negative (−) = pays.
    - Check: tenant totals − household finals = company bill.
